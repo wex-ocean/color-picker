@@ -1,0 +1,69 @@
+{
+  "name": "colorcraft-palette-generator",
+  "version": "1.0.0",
+  "description": "A modern Color Picker & Palette Generator Web Tool built with HTML, Tailwind CSS, and jQuery. Generate beautiful color palettes, copy color values, and preview them in real-time.",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx live-server --port=3000",
+    "build": "echo 'No build step required - static HTML project'",
+    "test": "echo 'No tests configured' && exit 0"
+  },
+  "keywords": [
+    "color-picker",
+    "palette-generator",
+    "color-tools",
+    "tailwindcss",
+    "jquery",
+    "web-tool",
+    "design-tools",
+    "color-converter",
+    "hex-rgb-hsl",
+    "frontend",
+    "css-variables",
+    "dark-mode",
+    "responsive-design"
+  ],
+  "author": "ColorCraft",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/colorcraft-palette-generator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/colorcraft-palette-generator/issues"
+  },
+  "homepage": "https://github.com/yourusername/colorcraft-palette-generator#readme",
+  "dependencies": {},
+  "devDependencies": {
+    "live-server": "^1.2.2",
+    "serve": "^14.2.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "browserslist": [
+    "last 2 versions",
+    "> 1%",
+    "not dead"
+  ],
+  "cdn": {
+    "tailwindcss": "https://cdn.tailwindcss.com",
+    "jquery": "https://code.jquery.com/jquery-3.7.1.min.js",
+    "fontawesome": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  },
+  "features": [
+    "Color Picker with Real-time Updates",
+    "HEX, RGB, HSL Color Formats",
+    "Palette Generation (Shades/Tints)",
+    "Random Palette Generator",
+    "Click-to-Copy Functionality",
+    "Live UI Preview",
+    "Save Palettes to LocalStorage",
+    "Export as CSS/JSON/SCSS",
+    "Dark Mode Support",
+    "Responsive Design",
+    "Keyboard Shortcuts",
+    "Toast Notifications"
+  ]
+}

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Picker & Palette Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">  
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'bounce-in': 'bounceIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'pulse-once': 'pulseOnce 0.3s ease-out',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-900 dark:to-gray-800 min-h-screen transition-colors duration-300">
+    
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+    
+    <!-- Header -->
+    <header class="sticky top-0 z-40 glass-effect">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-palette text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold gradient-text">ColorCraft</h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">Palette Generator</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <button id="dark-mode-toggle" class="p-3 rounded-xl bg-white dark:bg-gray-800 shadow-md hover:shadow-lg transition-all duration-300 btn-hover">
+                        <i class="fas fa-moon text-gray-600 dark:hidden"></i>
+                        <i class="fas fa-sun text-yellow-400 hidden dark:block"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container mx-auto px-4 py-8">
+        
+        <!-- Color Picker Section -->
+        <section class="mb-12">
+            <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-8 transition-colors duration-300">
+                <div class="flex flex-col lg:flex-row items-center gap-8">
+                    
+                    <!-- Color Picker -->
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="color-picker-wrapper" id="picker-wrapper">
+                            <input type="color" id="color-picker" value="#6366f1">
+                        </div>
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Click to pick a color</span>
+                    </div>
+                    
+                    <!-- Color Info -->
+                    <div class="flex-1 w-full">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- HEX -->
+                            <div class="copy-trigger relative bg-slate-50 dark:bg-gray-700 rounded-2xl p-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-gray-600 transition-colors" data-format="hex">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">HEX</span>
+                                    <i class="fas fa-copy text-gray-400"></i>
+                                </div>
+                                <p id="hex-value" class="text-lg font-mono font-bold text-gray-800 dark:text-white">#6366F1</p>
+                                <span class="copy-tooltip">Click to copy</span>
+                            </div>
+                            
+                            <!-- RGB -->
+                            <div class="copy-trigger relative bg-slate-50 dark:bg-gray-700 rounded-2xl p-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-gray-600 transition-colors" data-format="rgb">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">RGB</span>
+                                    <i class="fas fa-copy text-gray-400"></i>
+                                </div>
+                                <p id="rgb-value" class="text-lg font-mono font-bold text-gray-800 dark:text-white">rgb(99, 102, 241)</p>
+                                <span class="copy-tooltip">Click to copy</span>
+                            </div>
+                            
+                            <!-- HSL -->
+                            <div class="copy-trigger relative bg-slate-50 dark:bg-gray-700 rounded-2xl p-4 cursor-pointer hover:bg-slate-100 dark:hover:bg-gray-600 transition-colors" data-format="hsl">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">HSL</span>
+                                    <i class="fas fa-copy text-gray-400"></i>
+                                </div>
+                                <p id="hsl-value" class="text-lg font-mono font-bold text-gray-800 dark:text-white">hsl(239, 84%, 67%)</p>
+                                <span class="copy-tooltip">Click to copy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Action Buttons -->
+        <section class="mb-8">
+            <div class="flex flex-wrap justify-center gap-4">
+                <button id="generate-btn" class="btn-hover px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold rounded-xl shadow-lg flex items-center gap-2">
+                    <i class="fas fa-random"></i>
+                    <span>Random Palette</span>
+                </button>
+                <button id="generate-shades-btn" class="btn-hover px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold rounded-xl shadow-lg flex items-center gap-2">
+                    <i class="fas fa-adjust"></i>
+                    <span>Generate Shades</span>
+                </button>
+                <button id="save-btn" class="btn-hover px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-semibold rounded-xl shadow-lg flex items-center gap-2">
+                    <i class="fas fa-save"></i>
+                    <span>Save Palette</span>
+                </button>
+                <button id="export-btn" class="btn-hover px-6 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold rounded-xl shadow-lg flex items-center gap-2">
+                    <i class="fas fa-download"></i>
+                    <span>Export</span>
+                </button>
+            </div>
+        </section>
+        
+        <!-- Generated Palette -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-3">
+                <i class="fas fa-swatchbook text-purple-500"></i>
+                Generated Palette
+            </h2>
+            <div id="palette-container" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+                <!-- Palette colors will be generated here -->
+            </div>
+        </section>
+        
+        <!-- Live Preview Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-3">
+                <i class="fas fa-eye text-blue-500"></i>
+                Live Preview
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Preview Card 1 -->
+                <div class="preview-card bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden transition-colors duration-300">
+                    <div id="preview-header" class="p-6 transition-colors duration-300" style="background-color: #6366f1;">
+                        <h3 class="text-xl font-bold text-white mb-2">Preview Header</h3>
+                        <p class="text-white/80 text-sm">This header uses the primary color</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex gap-3 mb-4">
+                            <button id="preview-btn-primary" class="px-4 py-2 rounded-lg text-white font-medium transition-colors" style="background-color: #6366f1;">Primary</button>
+                            <button id="preview-btn-secondary" class="px-4 py-2 rounded-lg text-white font-medium transition-colors" style="background-color: #8b5cf6;">Secondary</button>
+                            <button id="preview-btn-accent" class="px-4 py-2 rounded-lg border-2 font-medium transition-colors" style="border-color: #6366f1; color: #6366f1;">Outline</button>
+                        </div>
+                        <div class="flex gap-2">
+                            <span id="preview-badge-1" class="px-3 py-1 rounded-full text-xs font-semibold text-white" style="background-color: #6366f1;">Badge 1</span>
+                            <span id="preview-badge-2" class="px-3 py-1 rounded-full text-xs font-semibold text-white" style="background-color: #8b5cf6;">Badge 2</span>
+                            <span id="preview-badge-3" class="px-3 py-1 rounded-full text-xs font-semibold text-white" style="background-color: #a855f7;">Badge 3</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preview Card 2 -->
+                <div class="preview-card bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 transition-colors duration-300">
+                    <div class="mb-4">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div id="preview-avatar" class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold" style="background-color: #6366f1;">AB</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800 dark:text-white">Sample User</h4>
+                                <p class="text-sm text-gray-500">user@example.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div id="preview-icon-1" class="w-8 h-8 rounded-lg flex items-center justify-center text-white" style="background-color: #6366f1;">
+                                <i class="fas fa-home text-sm"></i>
+                            </div>
+                            <span class="text-gray-700 dark:text-gray-300">Dashboard</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div id="preview-icon-2" class="w-8 h-8 rounded-lg flex items-center justify-center text-white" style="background-color: #8b5cf6;">
+                                <i class="fas fa-cog text-sm"></i>
+                            </div>
+                            <span class="text-gray-700 dark:text-gray-300">Settings</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div id="preview-icon-3" class="w-8 h-8 rounded-lg flex items-center justify-center text-white" style="background-color: #a855f7;">
+                                <i class="fas fa-user text-sm"></i>
+                            </div>
+                            <span class="text-gray-700 dark:text-gray-300">Profile</span>
+                        </div>
+                    </div>
+                    
+                    <div id="preview-progress" class="h-2 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700">
+                        <div class="h-full w-3/4 rounded-full transition-colors" style="background: linear-gradient(90deg, #6366f1, #a855f7);"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Saved Palettes -->
+        <section class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3">
+                    <i class="fas fa-bookmark text-green-500"></i>
+                    Saved Palettes
+                </h2>
+                <button id="clear-saved-btn" class="text-sm text-red-500 hover:text-red-600 font-medium flex items-center gap-1 transition-colors">
+                    <i class="fas fa-trash-alt"></i>
+                    Clear All
+                </button>
+            </div>
+            <div id="saved-palettes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="text-center py-12 text-gray-400 dark:text-gray-600 col-span-full" id="no-saved-message">
+                    <i class="fas fa-palette text-4xl mb-3"></i>
+                    <p>No saved palettes yet. Generate and save your favorite palettes!</p>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+    
+    <!-- Export Modal -->
+    <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden animate-bounce-in">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">Export Palette</h3>
+                    <button id="close-modal" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        <i class="fas fa-times text-gray-500"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="flex gap-2 mb-4">
+                    <button class="export-tab active px-4 py-2 rounded-lg font-medium transition-all bg-purple-500 text-white" data-tab="css">CSS Variables</button>
+                    <button class="export-tab px-4 py-2 rounded-lg font-medium transition-all bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300" data-tab="json">JSON</button>
+                    <button class="export-tab px-4 py-2 rounded-lg font-medium transition-all bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300" data-tab="scss">SCSS</button>
+                </div>
+                <div class="relative">
+                    <pre id="export-content" class="bg-gray-900 text-green-400 p-4 rounded-xl overflow-x-auto text-sm font-mono max-h-64 overflow-y-auto"></pre>
+                    <button id="copy-export" class="absolute top-2 right-2 px-3 py-1 bg-purple-500 text-white rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors">
+                        <i class="fas fa-copy mr-1"></i> Copy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-12 transition-colors duration-300">
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex flex-col items-center justify-center space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-palette text-white text-lg"></i>
+                </div>
+                <span class="text-xl font-bold gradient-text">ColorCraft</span>
+            </div>
+            
+            <p class="text-gray-500 dark:text-gray-400 text-sm">
+                Made with <i class="fas fa-heart text-red-500 animate-pulse"></i> by 
+                <span class="font-semibold text-gray-700 dark:text-gray-300">Ocean</span>
+            </p>
+            <div class="w-24 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-600 to-transparent"></div>
+            
+            <p class="text-gray-400 dark:text-gray-500 text-xs">
+                © <span id="current-year"></span> ColorCraft. All rights reserved.
+            </p>
+        </div>
+    </div>
+</footer> -->
+
+<!-- Footer -->
+<footer class="bg-gradient-to-b from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border-t border-gray-200 dark:border-gray-700 mt-12 transition-colors duration-300">
+    <div class="container mx-auto px-4">
+        
+        <!-- Main Footer Content -->
+        <div class="py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <!-- Brand Section -->
+            <div class="text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-palette text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold gradient-text">ColorCraft</h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Palette Generator</p>
+                    </div>
+                </div>
+                <p class="text-gray-500 dark:text-gray-400 text-sm max-w-xs mx-auto md:mx-0">
+                    A modern color picker and palette generator for designers and developers.
+                </p>
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="text-center">
+                <h4 class="font-semibold text-gray-700 dark:text-gray-300 mb-4">Quick Actions</h4>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#" id="footer-generate" class="text-gray-500 dark:text-gray-400 hover:text-purple-500 dark:hover:text-purple-400 text-sm transition-colors">
+                            <i class="fas fa-random mr-2"></i>Generate Palette
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" id="footer-save" class="text-gray-500 dark:text-gray-400 hover:text-purple-500 dark:hover:text-purple-400 text-sm transition-colors">
+                            <i class="fas fa-save mr-2"></i>Save Palette
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" id="footer-export" class="text-gray-500 dark:text-gray-400 hover:text-purple-500 dark:hover:text-purple-400 text-sm transition-colors">
+                            <i class="fas fa-download mr-2"></i>Export Colors
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Connect -->
+            <div class="text-center md:text-right">
+                <h4 class="font-semibold text-gray-700 dark:text-gray-300 mb-4">Connect</h4>
+                <div class="flex justify-center md:justify-end gap-3">
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-purple-500 hover:text-white transition-all duration-300">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-blue-500 hover:text-white transition-all duration-300">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-pink-500 hover:text-white transition-all duration-300">
+                        <i class="fab fa-dribbble"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-blue-600 hover:text-white transition-all duration-300">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Divider -->
+        <div class="h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-600 to-transparent"></div>
+        
+        <!-- Bottom Bar -->
+        <div class="py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-gray-500 dark:text-gray-400 text-sm">
+                Made with <i class="fas fa-heart text-red-500 animate-pulse"></i> by 
+                <span class="font-semibold text-gray-700 dark:text-gray-300">Ocean</span>
+            </p>
+            <p class="text-gray-400 dark:text-gray-500 text-sm">
+                © <span id="current-year"></span> ColorCraft. All rights reserved.
+            </p>
+        </div>
+        
+    </div>
+</footer>
+
+<script>
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+</script>
+</body>
+<script src="app.js"></script>
+</html>
